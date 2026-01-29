@@ -313,6 +313,9 @@ type EnjoyAppType = {
     ) => Promise<SpeechType>;
     delete: (id: string) => Promise<void>;
   };
+  edgeTts: {
+    generate: (params: { text: string; voice: string }) => Promise<Buffer>;
+  };
   echogarden: {
     getPackagesDir: () => Promise<string>;
     recognize: (

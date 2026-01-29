@@ -926,6 +926,7 @@
   "whisperCppEngineDescription": "Port de C++ de la arquitectura Whisper.",
   "ttsService": "Servicio de texto a voz",
   "openaiTtsServiceDescription": "Usa el servicio OpenAI TTS con tu propia clave.",
+  "edgeTtsServiceDescription": "Usa el servicio TTS en línea de Microsoft Edge (no requiere clave de API adicional).",
   "enjoyTtsServiceDescription": "Usa el servicio TTS proporcionado por Enjoy. Se admite OpenAI o Azure.",
   "compressMediaBeforeAdding": "Comprimir medios antes de agregar",
   "keepOriginalMedia": "Conservar medios originales",

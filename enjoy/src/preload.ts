@@ -535,6 +535,11 @@ contextBridge.exposeInMainWorld("__ENJOY_APP__", {
       return ipcRenderer.invoke("speeches-delete", id);
     },
   },
+  edgeTts: {
+    generate: (params: { text: string; voice: string }) => {
+      return ipcRenderer.invoke("edge-tts-generate", params);
+    },
+  },
   audiowaveform: {
     generate: (
       file: string,

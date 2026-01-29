@@ -330,9 +330,14 @@ export class Audio extends Model<Audio> {
 
     // Check if file format is supported
     const extname = path.extname(filePath).toLocaleLowerCase();
-    if (VideoFormats.includes(extname.split(".").pop() as string)) {
+    const fileExt = extname.split(".").pop() as string;
+    // Check audio formats first to handle webm audio files (e.g., from Edge TTS)
+    if (AudioFormats.includes(fileExt)) {
+      // File is a supported audio format, continue processing as audio
+    } else if (VideoFormats.includes(fileExt)) {
+      // File is a video format, delegate to Video.buildFromLocalFile
       return Video.buildFromLocalFile(filePath, params);
-    } else if (!AudioFormats.includes(extname.split(".").pop() as string)) {
+    } else {
       throw new Error(t("models.audio.fileNotSupported", { file: filePath }));
     }
 

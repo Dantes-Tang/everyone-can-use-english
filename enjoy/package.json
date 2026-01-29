@@ -206,6 +206,7 @@
     "sequelize": "^6.37.6",
     "sequelize-typescript": "^2.1.6",
     "sqlite3": "^5.1.7",
+    "msedge-tts": "^2.0.4",
     "umzug": "^3.8.2",
     "unzipper": "^0.12.3"
   }

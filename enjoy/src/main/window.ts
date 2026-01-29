@@ -25,6 +25,7 @@ import camdict from "./camdict";
 import dict from "./dict";
 import mdict from "./mdict";
 import decompresser from "./decompresser";
+import { edgeTtsHandler } from "./edge-tts";
 import { UserSetting } from "@main/db/models";
 import { t } from "i18next";
 import { format } from "util";
@@ -41,23 +42,48 @@ const ffmpeg = new Ffmpeg();
 const waveform = new Waveform();
 
 const FEED_BASE_URL = `https://dl.enjoy.bot/app/${process.platform}/${process.arch}`;
-autoUpdater.setFeedURL({
-  url:
-    process.platform === "darwin"
-      ? `${FEED_BASE_URL}/RELEASES.json`
-      : FEED_BASE_URL,
-  headers: {
-    "X-App-Version": app.getVersion(),
-    "User-Agent": format(
-      "%s/%s (%s: %s)",
-      pkg.name,
-      pkg.version,
-      process.platform,
-      process.arch
-    ),
-  },
-  serverType: process.platform === "darwin" ? "json" : "default",
-});
+// Only initialize autoUpdater if app is code-signed (macOS requirement)
+if (process.platform === "darwin") {
+  try {
+    // Check if app is code-signed
+    const certificate = app.getCodeSigningCertificate();
+    if (certificate) {
+      autoUpdater.setFeedURL({
+        url: `${FEED_BASE_URL}/RELEASES.json`,
+        headers: {
+          "X-App-Version": app.getVersion(),
+          "User-Agent": format(
+            "%s/%s (%s: %s)",
+            pkg.name,
+            pkg.version,
+            process.platform,
+            process.arch
+          ),
+        },
+        serverType: "json",
+      });
+    } else {
+      logger.warn("App is not code-signed, autoUpdater disabled");
+    }
+  } catch (error) {
+    logger.warn("Failed to initialize autoUpdater:", error.message);
+  }
+} else {
+  autoUpdater.setFeedURL({
+    url: FEED_BASE_URL,
+    headers: {
+      "X-App-Version": app.getVersion(),
+      "User-Agent": format(
+        "%s/%s (%s: %s)",
+        pkg.name,
+        pkg.version,
+        process.platform,
+        process.arch
+      ),
+    },
+    serverType: "default",
+  });
+}
 
 const main = {
   win: null as BrowserWindow | null,
@@ -82,6 +108,9 @@ main.init = async () => {
 
   // echogarden
   echogarden.registerIpcHandlers();
+
+  // Edge TTS
+  edgeTtsHandler.register();
 
   // Waveform
   waveform.registerIpcHandlers();
@@ -514,11 +543,27 @@ main.init = async () => {
   });
 
   ipcMain.handle("app-check-for-updates", () => {
-    autoUpdater.checkForUpdates();
+    try {
+      // Only check for updates if app is code-signed (macOS requirement)
+      if (process.platform === "darwin") {
+        const certificate = app.getCodeSigningCertificate();
+        if (!certificate) {
+          logger.warn("Cannot check for updates: app is not code-signed");
+          return;
+        }
+      }
+      autoUpdater.checkForUpdates();
+    } catch (error) {
+      logger.warn("Failed to check for updates:", error.message);
+    }
   });
 
   ipcMain.handle("app-quit-and-install", () => {
-    autoUpdater.quitAndInstall();
+    try {
+      autoUpdater.quitAndInstall();
+    } catch (error) {
+      logger.warn("Failed to quit and install:", error.message);
+    }
   });
 
   ipcMain.on("app-on-updater", () => {

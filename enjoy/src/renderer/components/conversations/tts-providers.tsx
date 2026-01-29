@@ -733,6 +733,24 @@ export const TTS_PROVIDERS: { [key: string]: any } = {
     },
     configurable: ["model", "language", "voice"],
   },
+  edge: {
+    name: "Edge TTS",
+    description: t("edgeTtsServiceDescription"),
+    models: ["edge/webm-24khz-16bit-mono-opus"],
+    voices: [
+      // Commonly used Edge / Azure Neural English voices
+      { label: "Aria (Female)", value: "en-US-AriaNeural", language: "en-US" },
+      { label: "Jenny (Female)", value: "en-US-JennyNeural", language: "en-US" },
+      { label: "Roger (Male)", value: "en-US-RogerNeural", language: "en-US" },
+      { label: "Thomas (Male)", value: "en-GB-ThomasNeural", language: "en-GB" },
+      {
+        label: "Maisie (Female, Child)",
+        value: "en-GB-MaisieNeural",
+        language: "en-GB",
+      },
+    ],
+    configurable: ["model", "language", "voice"],
+  },
   openai: {
     name: "OpenAI",
     description: t("youNeedToSetupApiKeyBeforeUsingOpenAI"),

@@ -42,14 +42,13 @@ export default () => {
     ttsPreset: {
       key: "tts",
       name: "TTS",
-      engine: currentGptEngine?.name,
+      engine: "edge",
       configuration: {
         type: "tts",
         tts: {
-          engine: currentGptEngine?.name,
-          model:
-            currentGptEngine?.name === "enjoyai" ? "openai/tts-1" : "tts-1",
-          voice: "alloy",
+          engine: "edge",
+          model: "edge/webm-24khz-16bit-mono-opus",
+          voice: "en-US-AriaNeural",
         },
       },
     },
@@ -141,21 +140,21 @@ export default () => {
         engine: currentGptEngine.name,
         model: currentGptEngine.models.default,
         tts: {
-          engine: currentGptEngine.name,
-          model: currentGptEngine.name === "enjoyai" ? "openai/tts-1" : "tts-1",
+          engine: "edge",
+          model: "edge/webm-24khz-16bit-mono-opus",
         },
       },
     };
     let defaultTtsPreset = {
       key: "tts",
       name: "TTS",
-      engine: currentGptEngine.name,
+      engine: "edge",
       configuration: {
         type: "tts",
         tts: {
-          engine: currentGptEngine.name,
-          model: currentGptEngine.name === "enjoyai" ? "openai/tts-1" : "tts-1",
-          voice: "alloy",
+          engine: "edge",
+          model: "edge/webm-24khz-16bit-mono-opus",
+          voice: "en-US-AriaNeural",
         },
       },
     };
@@ -173,13 +172,23 @@ export default () => {
         defaultGpt.key = "custom";
         defaultGpt.name = t("custom");
         defaultGpt.configuration.model = currentGptEngine.models.default;
-        defaultGpt.configuration.tts.engine = currentGptEngine.name;
+        defaultGpt.configuration.tts.engine = "edge";
 
         defaultGptPreset = defaultGpt;
       }
 
       if (defaultTts.engine === currentGptEngine.name) {
-        defaultTtsPreset = defaultTts;
+        defaultTtsPreset = {
+          ...defaultTts,
+          engine: "edge",
+          configuration: {
+            ...defaultTts.configuration,
+            tts: {
+              ...defaultTts.configuration.tts,
+              engine: "edge",
+            },
+          },
+        };
       }
     } catch (error) {
       console.error(error);
@@ -193,9 +202,8 @@ export default () => {
           model: currentGptEngine.models.default,
           tts: {
             ...preset.configuration.tts,
-            engine: currentGptEngine.name,
-            model:
-              currentGptEngine.name === "enjoyai" ? "openai/tts-1" : "tts-1",
+            engine: "edge",
+            model: "edge/webm-24khz-16bit-mono-opus",
           },
         },
       })

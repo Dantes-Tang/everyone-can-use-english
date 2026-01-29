@@ -58,7 +58,7 @@ export const FFMPEG_CONVERT_WAV_OPTIONS = [
   "pcm_s16le",
 ];
 
-export const AudioFormats = ["mp3", "wav", "ogg", "flac", "m4a", "wma", "aac"];
+export const AudioFormats = ["mp3", "wav", "ogg", "flac", "m4a", "wma", "aac", "webm"];
 
 export const VideoFormats = ["mp4", "mkv", "avi", "mov", "wmv", "flv", "webm"];
 
@@ -128,4 +128,5 @@ export const MIME_TYPES: Record<string, string> = {
   ".aac": "audio/aac",
   ".flac": "audio/flac",
   ".wma": "audio/x-ms-wma",
+  ".webm": "audio/webm",
 };

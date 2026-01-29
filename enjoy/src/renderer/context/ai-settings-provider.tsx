@@ -98,10 +98,10 @@ export const AISettingsProvider = ({
     let config = await EnjoyApp.userSettings.get(UserSettingKeyEnum.TTS_CONFIG);
     if (!config) {
       config = {
-        engine: "enjoyai",
-        model: "openai/tts-1",
-        voice: "alloy",
-        language: learningLanguage,
+        engine: "edge",
+        model: "edge/webm-24khz-16bit-mono-opus",
+        voice: "en-US-AriaNeural",
+        language: learningLanguage.match(/^en/) ? learningLanguage : "en-US",
       };
       EnjoyApp.userSettings.set(UserSettingKeyEnum.TTS_CONFIG, config);
     }

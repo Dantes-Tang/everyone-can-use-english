@@ -73,8 +73,8 @@ export const ConversationForm = (props: {
       historyBufferSize: z.number().min(0).default(10),
       tts: z.object({
         language: z.string().default(learningLanguage).optional(),
-        engine: z.enum(["openai", "enjoyai"]).default("enjoyai"),
-        model: z.string().default("openai/tts-1"),
+        engine: z.enum(["openai", "enjoyai", "edge"]).default("edge"),
+        model: z.string().default("edge/webm-24khz-16bit-mono-opus"),
         voice: z.string(),
         baseUrl: z.string().optional(),
       }),
@@ -263,22 +263,22 @@ export const ConversationForm = (props: {
     const voice = configuration.tts.voice;
     const language = configuration.tts.language;
     if (!language) {
-      configuration.tts.language === learningLanguage;
+      configuration.tts.language = learningLanguage;
     }
     if (!ttsEngine) {
-      configuration.tts.engine = "openai";
+      configuration.tts.engine = "edge";
     }
     if (!configuration.tts.model) {
-      configuration.tts.model = "openai/tts-1";
+      configuration.tts.model = "edge/webm-24khz-16bit-mono-opus";
     }
 
-    if (ttsEngine === "openai") {
+    if (configuration.tts.engine === "openai") {
       const options = ttsProviders["openai"].voices;
       if (!options.includes(voice)) {
         configuration.tts.voice = options[0];
       }
     }
-    if (ttsEngine === "enjoyai") {
+    if (configuration.tts.engine === "enjoyai") {
       const model = configuration.tts.model.split("/")[0];
       const options = ttsProviders.enjoyai.voices[model];
       if (model === "openai" && !options.includes(voice)) {
@@ -291,6 +291,19 @@ export const ConversationForm = (props: {
       ) {
         configuration.tts.voice = options.find(
           (o: any) => o.language === language
+        )?.value;
+      }
+    }
+
+    if (configuration.tts.engine === "edge") {
+      const options = ttsProviders.edge.voices;
+      if (
+        options.findIndex(
+          (o: any) => o.language === configuration.tts.language && o.value === voice
+        ) < 0
+      ) {
+        configuration.tts.voice = options.find(
+          (o: any) => o.language === configuration.tts.language
         )?.value;
       }
     }

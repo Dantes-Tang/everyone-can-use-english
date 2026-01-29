@@ -18,11 +18,20 @@ export const useSpeech = () => {
     const { engine, model, voice } = configuration || ttsConfig;
 
     let buffer;
-    if (model.match(/^(openai|tts-)/)) {
+    if (engine === "edge") {
+      buffer = await edgeTTS(params);
+    } else if (model.match(/^(openai|tts-)/)) {
       buffer = await openaiTTS(params);
     } else if (model.startsWith("azure")) {
       buffer = await azureTTS(params);
     }
+
+    const mimeType =
+      engine === "edge"
+        ? "audio/webm"
+        : model.startsWith("azure")
+        ? "audio/wav"
+        : "audio/mp3";
 
     return EnjoyApp.speeches.create(
       {
@@ -38,7 +47,7 @@ export const useSpeech = () => {
         },
       },
       {
-        type: "audio/mp3",
+        type: mimeType,
         arrayBuffer: buffer,
       }
     );
@@ -123,6 +132,24 @@ export const useSpeech = () => {
         }
       );
     });
+  };
+
+  const edgeTTS = async (params: Partial<SpeechType>): Promise<ArrayBuffer> => {
+    const { configuration = ttsConfig, text } = params;
+    const { voice } = configuration;
+
+    if (!text) {
+      throw new Error("TTS text is required");
+    }
+
+    // Call Edge TTS through IPC in main process to avoid WebSocket issues in renderer
+    const buffer = await EnjoyApp.edgeTts.generate({
+      text,
+      voice: voice || "en-US-AriaNeural",
+    });
+    
+    // Convert Buffer to ArrayBuffer for compatibility
+    return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
   };
 
   return {
