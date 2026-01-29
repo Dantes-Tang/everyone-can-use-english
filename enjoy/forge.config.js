@@ -38,7 +38,17 @@ const config = {
     {
       name: "@electron-forge/maker-squirrel",
       config: (arch) => ({
+        name: "enjoy",
+        authors: "an-lee",
+        description: "Enjoy desktop app",
+        exe: "enjoy.exe",
+        setupExe: `Enjoy-Setup-${pkg.version}-${arch}.exe`,
+        setupIcon: "./assets/icon.ico",
+        iconUrl: "https://dl.enjoy.bot/app/win32/icon.ico",
+        loadingGif: undefined,
+        noMsi: false,
         remoteReleases: `https://dl.enjoy.bot/app/win32/${arch}`,
+        remoteToken: process.env.SQUIRREL_REMOTE_TOKEN,
       }),
     },
     {
