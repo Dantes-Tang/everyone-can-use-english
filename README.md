@@ -80,3 +80,26 @@ yarn enjoy:start
 ## 常见问题
 
 请查询 [文档 FAQ](https://1000h.org/enjoy-app/faq.html)。
+
+
+在 Windows 系统上运行以下命令：
+# 进入项目目录cd enjoy
+# 安装依赖（如果还没安装）
+yarn install
+# 打包 Windows 安装文件
+yarn make --platform=win32
+
+
+# Apple Silicon Mac只打 arm64 包
+cd /Users/dantes_tang/Documents/project/qiyun/everyone-can-use-english
+yarn install
+# 只打 arm64 包
+yarn enjoy:make --arch=arm64
+
+
+
+#Apple Inter Mac
+cd /Users/dantes_tang/Documents/project/qiyun/everyone-can-use-english
+yarn install
+# 只打 arm64 包
+yarn enjoy:make 
